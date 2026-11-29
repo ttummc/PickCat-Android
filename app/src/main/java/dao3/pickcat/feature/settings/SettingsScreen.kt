@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Login
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -88,6 +91,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -178,6 +182,7 @@ fun SettingsScreen(
     val accounts by appViewModel.accounts.collectAsStateWithLifecycle()
     val preferences by appViewModel.preferences.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val updateViewModel: UpdateViewModel = viewModel()
@@ -295,7 +300,7 @@ fun SettingsScreen(
                         title = "主页展示",
                         summary = "精选帖子、作品和徽章，在官网管理",
                         onClick = { openExternalUrl(context, OFFICIAL_SETTINGS_URL) },
-                        trailing = { Chevron() },
+                        trailing = { ExternalLink() },
                     ),
                 ),
             ),
@@ -324,10 +329,10 @@ fun SettingsScreen(
                     SettingsItemSpec(
                         key = "security-center",
                         icon = Icons.Default.Password,
-                        title = "登录与安全",
+                        title = "官网账号设置",
                         summary = "邮箱、手机号、密码和实名认证，在官网管理",
                         onClick = { openExternalUrl(context, OFFICIAL_SETTINGS_URL) },
-                        trailing = { Chevron() },
+                        trailing = { ExternalLink() },
                     ),
                     SettingsItemSpec(
                         key = "authorized-apps",
@@ -335,7 +340,7 @@ fun SettingsScreen(
                         title = "授权应用",
                         summary = "查看并撤销第三方应用，在官网管理",
                         onClick = { openExternalUrl(context, OFFICIAL_SETTINGS_URL) },
-                        trailing = { Chevron() },
+                        trailing = { ExternalLink() },
                     ),
                     SettingsItemSpec(
                         key = "delete-account",
@@ -343,7 +348,7 @@ fun SettingsScreen(
                         title = "注销账号",
                         summary = "永久删除账号和内容，需要官网验证",
                         onClick = { openExternalUrl(context, OFFICIAL_ACCOUNT_DELETION_URL) },
-                        trailing = { Chevron() },
+                        trailing = { ExternalLink() },
                         tint = MaterialTheme.colorScheme.error,
                     ),
                 ),
@@ -453,7 +458,7 @@ fun SettingsScreen(
                                 it.lastSyncedAt?.let { time -> "\n最近同步 ${relativeTime(time)}" }.orEmpty()
                         } ?: "绑定后可把作品同步到社区，在官网管理",
                         onClick = { openExternalUrl(context, OFFICIAL_SETTINGS_URL) },
-                        trailing = { Chevron() },
+                        trailing = { ExternalLink() },
                     ),
                 ),
             ),
@@ -576,7 +581,7 @@ fun SettingsScreen(
             }
         }
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).imePadding(),
             contentPadding = PaddingValues(
                 start = wideContentPadding(760.dp),
                 end = wideContentPadding(760.dp),
@@ -593,8 +598,23 @@ fun SettingsScreen(
                     leadingIcon = {
                         Icon(Icons.Default.Search, contentDescription = null)
                     },
+                    trailingIcon = if (query.isNotBlank()) {
+                        {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Default.Close, contentDescription = "清除搜索")
+                            }
+                        }
+                    } else {
+                        null
+                    },
                     singleLine = true,
                     shape = MaterialTheme.shapes.large,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Search,
+                    ),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                        onSearch = { focusManager.clearFocus() },
+                    ),
                 )
             }
             item(key = "settings-account-header") {
@@ -624,6 +644,9 @@ fun SettingsScreen(
                 section.footer?.let { footer ->
                     item(key = "footer-${section.id}") { footer() }
                 }
+                item(key = "section-gap-${section.id}") {
+                    Spacer(Modifier.height(8.dp))
+                }
             }
             if (query.isNotBlank() && visibleSections.isEmpty()) {
                 item(key = "settings-empty") {
@@ -639,6 +662,7 @@ fun SettingsScreen(
             item(key = "settings-footer") {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
@@ -810,6 +834,16 @@ private fun Chevron() {
 }
 
 @Composable
+private fun ExternalLink() {
+    Icon(
+        Icons.Default.OpenInNew,
+        contentDescription = "在浏览器打开",
+        modifier = Modifier.size(18.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
 private fun SectionTitle(text: String) {
     Text(
         text,
@@ -901,11 +935,18 @@ private fun SettingsAccountHeader(
                     )
                 }
                 if (user != null) {
-                    Text(
-                        "Lv.${user.level.current}  ${compactNumber(user.tokenBalance)} 猫币",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            "Lv.${user.level.current}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            "${compactNumber(user.tokenBalance)} 猫币",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         },
