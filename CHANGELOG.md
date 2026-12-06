@@ -3,6 +3,19 @@
 All notable changes to PickCat for Android are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/).
 
+## [0.1.85] - 2026-12-06
+
+### Changed
+
+- Topic reply lists and work comment lists are visible again, with sorting, likes, and reports preserved.
+- Reply and comment composers are no longer shown, so comments cannot be posted from the app.
+- Publishing topics still opens the official web editor.
+
+### Notes
+
+- Only posting comments is disabled; reading comments is unaffected.
+- Comments and replies must be posted on the official site because of the silent write verification.
+
 ## [0.1.84] - 2026-12-06
 
 ### Changed
@@ -667,6 +680,7 @@ First public release.
 - Material 3 adaptive UI, dynamic color, dark theme, NavigationRail, two-pane layouts, and motion.
 - Versioned release builds published from Git tags.
 
+[0.1.85]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.85
 [0.1.84]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.84
 [0.1.83]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.83
 [0.1.82]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.82

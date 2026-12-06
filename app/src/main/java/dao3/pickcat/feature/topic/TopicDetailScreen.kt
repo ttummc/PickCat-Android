@@ -387,15 +387,40 @@ fun TopicDetailScreen(
         },
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val threadedPosts = remember(state.posts) { buildThreadedPosts(state.posts) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val listState = rememberLazyListState()
+    val composerFocusRequester = remember { FocusRequester() }
+    var replyText by rememberSaveable(topicId) { mutableStateOf("") }
+    var replyTo by remember { mutableStateOf<Post?>(null) }
+    val commentHeaderIndex = if (state.topic?.firstPost != null) 2 else 1
+    val showComposer by remember(listState, commentHeaderIndex) {
+        derivedStateOf {
+            val layout = listState.layoutInfo
+            val firstVisibleIndex = layout.visibleItemsInfo.firstOrNull()?.index ?: -1
+            replyTo != null ||
+                layout.visibleItemsInfo.any { it.index == commentHeaderIndex } ||
+                firstVisibleIndex > commentHeaderIndex
+        }
+    }
     var reportTarget by remember { mutableStateOf<Post?>(null) }
     var reportReason by remember { mutableStateOf("SPAM") }
     var reportDetail by remember { mutableStateOf("") }
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+    }
+    LaunchedEffect(postNumber, threadedPosts.size, state.topic?.firstPost?.id) {
+        if (postNumber == null) return@LaunchedEffect
+        val index = threadedPosts.indexOfFirst { it.post.postNumber == postNumber }
+        if (index >= 0) {
+            val headerCount = if (state.topic != null) 1 + (if (state.topic?.firstPost != null) 1 else 0) + 1 else 0
+            listState.animateScrollToItem(headerCount + index)
+        }
+    }
+    LaunchedEffect(replyTo) {
+        if (replyTo != null) composerFocusRequester.requestFocus()
     }
 
     Scaffold(
@@ -478,7 +503,7 @@ fun TopicDetailScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.widthIn(max = 860.dp).fillMaxWidth().fillMaxHeight(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                 item {
@@ -496,6 +521,7 @@ fun TopicDetailScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             MetaText("浏览 ${compactNumber(state.topic?.viewCount)}")
+                            MetaText("回复 ${compactNumber(state.topic?.replyCount)}")
                             MetaText(
                                 "点赞 ${compactNumber(state.topic?.firstPost?.likeCount ?: state.topic?.likeCount)}",
                             )
@@ -517,6 +543,75 @@ fun TopicDetailScreen(
                             onReport = { reportTarget = post },
                             onOpenUser = onOpenUser,
                         )
+                    }
+                }
+                item {
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "全部回复",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            compactNumber(threadedPosts.size),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val options = listOf("hot" to "热评", "latest" to "最新")
+                            options.forEach { (value, label) ->
+                                FilterChip(
+                                    selected = state.postsSort == value,
+                                    onClick = { viewModel.setPostsSort(value) },
+                                    label = { Text(label) },
+                                )
+                            }
+                        }
+                    }
+                }
+                if (threadedPosts.isEmpty()) {
+                    item {
+                        EmptyState(
+                            title = "还没有回复",
+                            description = "来抢第一个沙发。",
+                            modifier = Modifier.fillParentMaxHeight(0.35f),
+                        )
+                    }
+                }
+                items(threadedPosts, key = { it.post.id }) { item ->
+                        ThreadedReply(depth = item.depth) {
+                        CommentRow(
+                            post = item.post,
+                            liked = item.post.id in state.likedPosts,
+                            likeCount = state.postLikeCounts[item.post.id] ?: item.post.likeCount,
+                            onLike = { viewModel.togglePostLike(item.post) },
+                            onReport = { reportTarget = item.post },
+                            onOpenUser = onOpenUser,
+                            showDivider = item.depth == 0,
+                        )
+                    }
+                }
+                item {
+                    if (!state.postsEndReached) {
+                        LaunchedEffect(state.postsCursor, state.postsEndReached) {
+                            viewModel.loadMorePosts()
+                        }
+                    }
+                    TextButton(
+                        onClick = viewModel::loadMorePosts,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        if (state.loadingMore) {
+                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        } else if (!state.postsEndReached) {
+                            Text("加载更多回复")
+                        }
                     }
                 }
             }
@@ -543,7 +638,7 @@ fun TopicDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    "举报帖子",
+                    "举报回复",
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
@@ -690,7 +785,6 @@ private fun CommentRow(
     liked: Boolean,
     likeCount: Int,
     onLike: () -> Unit,
-    onReply: () -> Unit,
     onReport: () -> Unit,
     onOpenUser: (UserRef) -> Unit,
     showDivider: Boolean,
@@ -750,14 +844,6 @@ private fun CommentRow(
                 }
                 Spacer(Modifier.width(4.dp))
                 Text(compactNumber(likeCount))
-            }
-            TextButton(
-                onClick = onReply,
-                contentPadding = PaddingValues(horizontal = 8.dp),
-            ) {
-                Icon(Icons.Default.ChatBubbleOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("回复")
             }
             TextButton(
                 onClick = onReport,

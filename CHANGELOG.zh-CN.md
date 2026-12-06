@@ -3,6 +3,19 @@
 记录 PickCat for Android 的重要变更。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.85] - 2026-12-06
+
+### 调整
+
+- 帖子回复列表与作品评论列表恢复展示，排序、点赞、举报保留。
+- 不再显示回复和评论输入框，应用内不能发表评论或回复。
+- 发帖继续使用官方网页编辑器。
+
+### 说明
+
+- 只关闭发表入口，浏览评论不受影响。
+- 官方写操作有静默人机验证，评论和回复需在官网发布。
+
 ## [0.1.84] - 2026-12-06
 
 ### 调整
@@ -670,6 +683,7 @@
 - Material 3 自适应界面、动态取色、深色主题、NavigationRail、双栏布局和动效。
 - 基于 Git 标签自动构建并发布版本。
 
+[0.1.85]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.85
 [0.1.84]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.84
 [0.1.83]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.83
 [0.1.82]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.82
