@@ -3,6 +3,13 @@
 记录 PickCat for Android 的重要变更。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.91] - 2026-12-06
+
+### 优化
+
+- 登录成功后先显示“正在完成登录”遮罩，确认登录态后立即返回应用，不再先展示官方首页。
+- 登录确认改为 200 毫秒一次，最多约 4 秒；若官方页面还需要二次验证会自动恢复显示。
+
 ## [0.1.90] - 2026-12-06
 
 ### 修复
@@ -730,6 +737,7 @@
 - Material 3 自适应界面、动态取色、深色主题、NavigationRail、双栏布局和动效。
 - 基于 Git 标签自动构建并发布版本。
 
+[0.1.91]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.91
 [0.1.90]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.90
 [0.1.89]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.89
 [0.1.88]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.88

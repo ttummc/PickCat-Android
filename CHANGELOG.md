@@ -3,6 +3,13 @@
 All notable changes to PickCat for Android are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/).
 
+## [0.1.91] - 2026-12-06
+
+### Changed
+
+- After a successful login the app now covers the official page jump with a short "正在完成登录" overlay and returns as soon as the session is confirmed.
+- The session check runs every 200 ms for up to about four seconds; if the official page needs further verification the page is shown again.
+
 ## [0.1.90] - 2026-12-06
 
 ### Fixed
@@ -727,6 +734,7 @@ First public release.
 - Material 3 adaptive UI, dynamic color, dark theme, NavigationRail, two-pane layouts, and motion.
 - Versioned release builds published from Git tags.
 
+[0.1.91]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.91
 [0.1.90]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.90
 [0.1.89]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.89
 [0.1.88]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.88

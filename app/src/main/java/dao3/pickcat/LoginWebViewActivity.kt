@@ -1,14 +1,19 @@
-package dao3.pickcat
+﻿package dao3.pickcat
 
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.core.view.ViewCompat
@@ -16,6 +21,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -23,6 +29,8 @@ import kotlin.math.max
 
 class LoginWebViewActivity : ComponentActivity() {
     private lateinit var webView: WebView
+    private lateinit var completingOverlay: FrameLayout
+    private var completingJob: Job? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,13 +59,62 @@ class LoginWebViewActivity : ComponentActivity() {
             }
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                    super.onPageStarted(view, url, favicon)
+                    if (url != null && isSiteHome(url)) {
+                        // 登录成功后官方页面会跳到站点首页，这里立即遮住并快速确认登录态，
+                        // 避免用户先看到网页首页再返回应用。
+                        showCompletingOverlay()
+                        checkLoginQuickly()
+                    }
+                }
+            }
             loadUrl(LOGIN_URL)
+        }
+        completingOverlay = FrameLayout(this).apply {
+            visibility = View.GONE
+            setBackgroundColor(Color.WHITE)
+            val content = LinearLayout(this@LoginWebViewActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                addView(
+                    ProgressBar(this@LoginWebViewActivity),
+                    LinearLayout.LayoutParams(dp(36), dp(36)),
+                )
+                addView(
+                    TextView(this@LoginWebViewActivity).apply {
+                        text = "正在完成登录，请稍候"
+                        textSize = 14f
+                        setTextColor(Color.DKGRAY)
+                        gravity = Gravity.CENTER
+                    },
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = dp(16) },
+                )
+            }
+            addView(
+                content,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER,
+                ),
+            )
         }
         val container = FrameLayout(this).apply {
             setBackgroundColor(Color.WHITE)
             addView(
                 webView,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ),
+            )
+            addView(
+                completingOverlay,
                 FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -94,20 +151,61 @@ class LoginWebViewActivity : ComponentActivity() {
                 CookieManager.getInstance().flush()
                 val user = AppGraph.container.session.pollWebViewLogin()
                 if (user != null) {
-                    AppGraph.accountStore.save(
-                        user = user,
-                        cookie = AppGraph.container.session.currentCookieHeader(),
-                    )
-                    Toast.makeText(this@LoginWebViewActivity, "登录成功", Toast.LENGTH_SHORT).show()
-                    setResult(RESULT_OK)
-                    finish()
+                    completeLogin(user)
                     return@launch
                 }
             }
         }
     }
 
+    private suspend fun completeLogin(user: dao3.pickcat.core.network.SessionUser) {
+        AppGraph.accountStore.save(
+            user = user,
+            cookie = AppGraph.container.session.currentCookieHeader(),
+        )
+        Toast.makeText(this, "登录成功", Toast.LENGTH_SHORT).show()
+        setResult(RESULT_OK)
+        finish()
+    }
+
+    private fun showCompletingOverlay() {
+        webView.visibility = View.INVISIBLE
+        completingOverlay.visibility = View.VISIBLE
+    }
+
+    private fun hideCompletingOverlay() {
+        if (isFinishing) return
+        completingOverlay.visibility = View.GONE
+        webView.visibility = View.VISIBLE
+    }
+
+    private fun checkLoginQuickly() {
+        completingJob?.cancel()
+        completingJob = lifecycleScope.launch {
+            repeat(20) {
+                delay(200)
+                CookieManager.getInstance().flush()
+                val user = AppGraph.container.session.pollWebViewLogin()
+                if (user != null) {
+                    completeLogin(user)
+                    return@launch
+                }
+            }
+            hideCompletingOverlay()
+        }
+    }
+
+    private fun isSiteHome(url: String): Boolean {
+        val uri = runCatching { android.net.Uri.parse(url) }.getOrNull() ?: return false
+        if (uri.host != "pickcat.dao3.fun") return false
+        val path = uri.path.orEmpty()
+        return path.isEmpty() || path == "/"
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     override fun onDestroy() {
+        completingJob?.cancel()
         webView.stopLoading()
         webView.destroy()
         super.onDestroy()
