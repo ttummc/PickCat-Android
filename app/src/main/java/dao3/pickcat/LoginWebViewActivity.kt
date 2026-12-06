@@ -1,4 +1,4 @@
-﻿package dao3.pickcat
+package dao3.pickcat
 
 import android.annotation.SuppressLint
 import android.graphics.Color
@@ -31,17 +31,23 @@ class LoginWebViewActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private lateinit var completingOverlay: FrameLayout
     private var completingJob: Job? = null
+    private var darkMode = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        darkMode = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val pageBackground = if (darkMode) Color.parseColor("#121212") else Color.WHITE
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = true
-        window.statusBarColor = Color.WHITE
-        window.navigationBarColor = Color.WHITE
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !darkMode
+        controller.isAppearanceLightNavigationBars = !darkMode
+        window.statusBarColor = pageBackground
+        window.navigationBarColor = pageBackground
         webView = WebView(this).apply {
             fitsSystemWindows = false
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(pageBackground)
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
@@ -60,6 +66,11 @@ class LoginWebViewActivity : ComponentActivity() {
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    applyPageColors()
+                }
+
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                     super.onPageStarted(view, url, favicon)
                     if (url != null && isSiteHome(url)) {
@@ -166,6 +177,27 @@ class LoginWebViewActivity : ComponentActivity() {
         Toast.makeText(this, "登录成功", Toast.LENGTH_SHORT).show()
         setResult(RESULT_OK)
         finish()
+    }
+
+    private fun applyPageColors() {
+        val scheme = if (darkMode) "dark" else "light"
+        val scrollbar = if (darkMode) {
+            "rgba(255,255,255,0.35)"
+        } else {
+            "rgba(0,0,0,0.30)"
+        }
+        val script = """
+            (function() {
+              var style = document.getElementById('pickcat-scrollbar-style');
+              if (!style) {
+                style = document.createElement('style');
+                style.id = 'pickcat-scrollbar-style';
+                (document.head || document.documentElement).appendChild(style);
+              }
+              style.textContent = ':root{color-scheme:$scheme;scrollbar-color:$scrollbar transparent;}';
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script, null)
     }
 
     private fun showCompletingOverlay() {

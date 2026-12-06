@@ -13,11 +13,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -174,7 +173,7 @@ private data class SettingsSectionSpec(
     val footer: (@Composable () -> Unit)? = null,
 )
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     appViewModel: AppViewModel,
@@ -737,55 +736,64 @@ fun SettingsScreen(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 )
                 Spacer(Modifier.height(12.dp))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    maxItemsInEachRow = 4,
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    AppIconManager.options.forEach { option ->
-                        val selected = option.id == currentIcon
-                        val shape = RoundedCornerShape(18.dp)
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(shape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                                .border(
-                                    width = if (selected) 2.dp else 1.dp,
-                                    color = if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    },
-                                    shape = shape,
-                                )
-                                .clickable {
-                                    appViewModel.updateAppIcon(option.id)
-                                    showIconSheet = false
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar("已切换图标")
-                                    }
-                                },
+                    AppIconManager.options.chunked(4).forEach { rowOptions ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Image(
-                                painter = painterResource(option.preview),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            if (selected) {
+                            rowOptions.forEach { option ->
+                                val selected = option.id == currentIcon
+                                val shape = RoundedCornerShape(20.dp)
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f)),
-                                    contentAlignment = Alignment.Center,
+                                        .weight(1f)
+                                        .aspectRatio(1f)
+                                        .clip(shape)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                        .border(
+                                            width = if (selected) 2.dp else 1.dp,
+                                            color = if (selected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.outlineVariant
+                                            },
+                                            shape = shape,
+                                        )
+                                        .clickable {
+                                            appViewModel.updateAppIcon(option.id)
+                                            showIconSheet = false
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar("已切换图标")
+                                            }
+                                        },
                                 ) {
-                                    Icon(
-                                        Icons.Default.Check,
+                                    Image(
+                                        painter = painterResource(option.preview),
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.fillMaxSize(),
                                     )
+                                    if (selected) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f)),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
+                                            )
+                                        }
+                                    }
                                 }
+                            }
+                            repeat(4 - rowOptions.size) {
+                                Spacer(Modifier.weight(1f))
                             }
                         }
                     }
