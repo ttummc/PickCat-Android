@@ -3,6 +3,20 @@
 记录 PickCat for Android 的重要变更。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.86] - 2026-12-06
+
+### 新增
+
+- 设置页“外观”新增“应用图标”，提供 5 种图标可选。
+- 默认图标改为新的猫咪插画。
+- 可选透明背景、纯白背景、草地背景、糖果背景。
+- 选择结果会保存，之后启动自动恢复。
+
+### 说明
+
+- 部分桌面需要几秒或重启桌面才会刷新图标。
+- 启动入口改为图标别名，升级后桌面图标可能需要重新添加。
+
 ## [0.1.85] - 2026-12-06
 
 ### 调整
@@ -683,6 +697,7 @@
 - Material 3 自适应界面、动态取色、深色主题、NavigationRail、双栏布局和动效。
 - 基于 Git 标签自动构建并发布版本。
 
+[0.1.86]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.86
 [0.1.85]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.85
 [0.1.84]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.84
 [0.1.83]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.83

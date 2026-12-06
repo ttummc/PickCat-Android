@@ -34,6 +34,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val appViewModel: AppViewModel = viewModel()
             val preferences by appViewModel.preferences.collectAsStateWithLifecycle()
+            androidx.compose.runtime.LaunchedEffect(preferences.appIcon) {
+                AppIconManager.apply(applicationContext, preferences.appIcon)
+            }
             PickCatTheme(
                 themeMode = when (preferences.themeMode) {
                     "light" -> ThemeMode.LIGHT

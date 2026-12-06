@@ -235,6 +235,10 @@ class AppViewModel : ViewModel() {
         viewModelScope.launch { preferencesRepository.setHomeWorksEnabled(enabled) }
     }
 
+    fun updateAppIcon(icon: String) {
+        viewModelScope.launch { preferencesRepository.setAppIcon(AppIconManager.normalize(icon)) }
+    }
+
     fun completeGate(userId: String) {
         viewModelScope.launch { preferencesRepository.markGateCompleted(userId) }
     }

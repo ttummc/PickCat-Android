@@ -12,9 +12,9 @@
     <application
         android:name=".PickCatApplication"
         android:allowBackup="true"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_launcher_pickcat_default"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/ic_launcher_pickcat_default"
         android:supportsRtl="true"
         android:theme="@style/Theme.PickCat"
         android:usesCleartextTraffic="false"
@@ -48,11 +48,6 @@
             android:launchMode="singleTop"
             android:theme="@style/Theme.PickCat"
             android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -102,6 +97,76 @@
                     android:path="/notifications" />
             </intent-filter>
         </activity>
+
+        <activity-alias
+            android:name=".IconDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_default"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_default"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconTransparent"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_transparent"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_transparent"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconWhite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_white"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_white"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconGrass"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_grass"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_grass"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconCandy"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_candy"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_candy"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <provider
             android:name="androidx.core.content.FileProvider"

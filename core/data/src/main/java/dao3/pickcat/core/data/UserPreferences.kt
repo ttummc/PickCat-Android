@@ -24,6 +24,7 @@ data class AppPreferences(
     val gateExemptUntil: Map<String, Long> = emptyMap(),
     val gatePromptMutedUserIds: Set<String> = emptySet(),
     val guestMode: Boolean = false,
+    val appIcon: String = "default",
 )
 
 class UserPreferences(private val context: Context) {
@@ -40,6 +41,7 @@ class UserPreferences(private val context: Context) {
             gateExemptUntil = parseGateExemptions(values[KEY_GATE_EXEMPT]),
             gatePromptMutedUserIds = values[KEY_GATE_PROMPT_MUTED] ?: emptySet(),
             guestMode = values[KEY_GUEST_MODE] ?: false,
+            appIcon = values[KEY_APP_ICON] ?: "default",
         )
     }
 
@@ -94,6 +96,10 @@ class UserPreferences(private val context: Context) {
         store.edit { it[KEY_GUEST_MODE] = enabled }
     }
 
+    suspend fun setAppIcon(icon: String) {
+        store.edit { it[KEY_APP_ICON] = icon }
+    }
+
     suspend fun recordSearch(query: String) {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return
@@ -133,6 +139,7 @@ class UserPreferences(private val context: Context) {
         val KEY_GATE_EXEMPT = stringSetPreferencesKey("gate_exempt_until")
         val KEY_GATE_PROMPT_MUTED = stringSetPreferencesKey("gate_prompt_muted_user_ids")
         val KEY_GUEST_MODE = booleanPreferencesKey("guest_mode")
+        val KEY_APP_ICON = stringPreferencesKey("app_icon")
     }
 }
 

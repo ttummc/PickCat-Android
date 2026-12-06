@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,6 +93,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -99,6 +102,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dao3.pickcat.AppGraph
+import dao3.pickcat.AppIconManager
 import dao3.pickcat.AppViewModel
 import dao3.pickcat.LoginWebViewActivity
 import dao3.pickcat.SavedAccount
@@ -190,6 +194,7 @@ fun SettingsScreen(
 
     var confirmSignOut by remember { mutableStateOf(false) }
     var showThemeSheet by remember { mutableStateOf(false) }
+    var showIconSheet by remember { mutableStateOf(false) }
     var showUpdateSourceSheet by remember { mutableStateOf(false) }
     var showAccountSheet by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -384,6 +389,14 @@ fun SettingsScreen(
                                 onCheckedChange = appViewModel::updateDynamicColor,
                             )
                         },
+                    ),
+                    SettingsItemSpec(
+                        key = "app-icon",
+                        icon = Icons.Default.Apps,
+                        title = "应用图标",
+                        summary = AppIconManager.labelOf(preferences.appIcon),
+                        onClick = { showIconSheet = true },
+                        trailing = { Chevron() },
                     ),
                     SettingsItemSpec(
                         key = "home-works",
@@ -701,6 +714,59 @@ fun SettingsScreen(
             },
             onDismiss = { showThemeSheet = false },
         )
+    }
+
+    if (showIconSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val currentIcon = AppIconManager.normalize(preferences.appIcon)
+        ModalBottomSheet(
+            onDismissRequest = { showIconSheet = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                Text(
+                    "应用图标",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+                Text(
+                    "切换后桌面图标可能需要几秒刷新",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                AppIconManager.options.forEach { option ->
+                    val selected = option.id == currentIcon
+                    ListItem(
+                        headlineContent = { Text(option.label) },
+                        leadingContent = {
+                            Image(
+                                painter = painterResource(option.preview),
+                                contentDescription = null,
+                                modifier = Modifier.size(44.dp).clip(MaterialTheme.shapes.medium),
+                            )
+                        },
+                        trailingContent = {
+                            RadioButton(selected = selected, onClick = null)
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                appViewModel.updateAppIcon(option.id)
+                                showIconSheet = false
+                                scope.launch {
+                                    snackbarHostState.showSnackbar("已切换到${option.label}图标")
+                                }
+                            }
+                            .padding(horizontal = 8.dp),
+                    )
+                }
+            }
+        }
     }
 
     if (showUpdateSourceSheet) {
