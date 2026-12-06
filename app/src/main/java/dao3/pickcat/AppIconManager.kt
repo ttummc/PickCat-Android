@@ -16,39 +16,20 @@ data class AppIconOption(
  * Switches the launcher icon by enabling one activity-alias and disabling the rest.
  * Exactly one launcher entry stays enabled after a switch, so the launcher shows
  * the selected icon instead of keeping the previous one around.
+ *
+ * Note: activity-alias class names are relative to the manifest package
+ * (`dao3.pickcat`), not to the applicationId (`fun.dao3.pickcat`).
  */
 object AppIconManager {
+    private val componentPackage: String =
+        MainActivity::class.java.name.substringBeforeLast('.')
+
     val options = listOf(
-        AppIconOption(
-            id = "default",
-            alias = ".IconDefault",
-            label = "默认",
-            preview = R.mipmap.ic_launcher_pickcat_default,
-        ),
-        AppIconOption(
-            id = "transparent",
-            alias = ".IconTransparent",
-            label = "透明背景",
-            preview = R.mipmap.ic_launcher_pickcat_transparent,
-        ),
-        AppIconOption(
-            id = "white",
-            alias = ".IconWhite",
-            label = "纯白背景",
-            preview = R.mipmap.ic_launcher_pickcat_white,
-        ),
-        AppIconOption(
-            id = "grass",
-            alias = ".IconGrass",
-            label = "草地背景",
-            preview = R.mipmap.ic_launcher_pickcat_grass,
-        ),
-        AppIconOption(
-            id = "candy",
-            alias = ".IconCandy",
-            label = "糖果背景",
-            preview = R.mipmap.ic_launcher_pickcat_candy,
-        ),
+        AppIconOption("default", ".IconDefault", "默认", R.mipmap.ic_launcher_pickcat_default),
+        AppIconOption("transparent", ".IconTransparent", "透明背景", R.mipmap.ic_launcher_pickcat_transparent),
+        AppIconOption("white", ".IconWhite", "纯白背景", R.mipmap.ic_launcher_pickcat_white),
+        AppIconOption("grass", ".IconGrass", "草地背景", R.mipmap.ic_launcher_pickcat_grass),
+        AppIconOption("candy", ".IconCandy", "糖果背景", R.mipmap.ic_launcher_pickcat_candy),
     )
 
     fun normalize(raw: String): String =
@@ -60,14 +41,14 @@ object AppIconManager {
     fun apply(context: Context, raw: String) {
         val selectedId = normalize(raw)
         val packageManager = context.packageManager
-        val packageName = context.packageName
         options.forEach { option ->
-            val component = ComponentName(packageName, packageName + option.alias)
+            val component = ComponentName(
+                context.packageName,
+                componentPackage + option.alias,
+            )
             val shouldEnable = option.id == selectedId
-            val currentEnabled = runCatching {
-                packageManager.getActivityInfo(component, 0).enabled
-            }.getOrNull()
-            if (currentEnabled == shouldEnable) return@forEach
+            // Always write the state. getActivityInfo().enabled reflects the manifest
+            // value, not the component enabled setting, so it cannot be used to skip.
             runCatching {
                 packageManager.setComponentEnabledSetting(
                     component,
