@@ -1,4 +1,4 @@
-package dao3.pickcat
+﻿package dao3.pickcat
 
 import android.Manifest
 import android.content.Intent
@@ -23,7 +23,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         deepLink.value = intent?.readViewUrl()
-        val launchedFrom = intent?.component?.className
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
                 this,
@@ -35,8 +34,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val appViewModel: AppViewModel = viewModel()
             val preferences by appViewModel.preferences.collectAsStateWithLifecycle()
-            androidx.compose.runtime.LaunchedEffect(preferences.appIcon, launchedFrom) {
-                AppIconManager.apply(applicationContext, preferences.appIcon, launchedFrom)
+            androidx.compose.runtime.LaunchedEffect(preferences.appIcon) {
+                AppIconManager.apply(applicationContext, preferences.appIcon)
             }
             PickCatTheme(
                 themeMode = when (preferences.themeMode) {

@@ -3,6 +3,17 @@
 All notable changes to PickCat for Android are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/).
 
+## [0.1.89] - 2026-12-06
+
+### Fixed
+
+- Switching the app icon now disables the previous launcher entry, so the selected icon actually replaces the old one.
+- Added a clearer refresh hint in the icon picker.
+
+### Changed
+
+- The in-app logo now uses the transparent cat artwork on the splash, welcome, and home header.
+
 ## [0.1.88] - 2026-12-06
 
 ### Fixed
@@ -709,6 +720,7 @@ First public release.
 - Material 3 adaptive UI, dynamic color, dark theme, NavigationRail, two-pane layouts, and motion.
 - Versioned release builds published from Git tags.
 
+[0.1.89]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.89
 [0.1.88]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.88
 [0.1.87]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.87
 [0.1.86]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.86

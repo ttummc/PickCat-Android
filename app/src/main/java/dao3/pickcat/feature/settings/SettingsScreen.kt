@@ -732,7 +732,7 @@ fun SettingsScreen(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 )
                 Text(
-                    "切换后桌面图标可能需要几秒刷新",
+                    "切换后只保留一个桌面入口，图标会自动刷新；如未刷新请删除旧图标后重新添加",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
