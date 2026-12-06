@@ -567,68 +567,7 @@ fun WorkDetailScreen(
                             }
                         }
                     }
-                    item {
-                        HorizontalDivider()
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                "全部评论",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                compactNumber(threadedComments.size),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    if (threadedComments.isEmpty()) {
-                        item {
-                            EmptyState(
-                                title = "还没有评论",
-                                description = "来说点什么吧。",
-                                modifier = Modifier.fillParentMaxHeight(0.35f),
-                            )
-                        }
-                    } else {
-                        items(threadedComments, key = { it.comment.commentNumber }) { item ->
-                            val comment = item.comment
-                            ThreadedReply(depth = item.depth) {
-                                WorkCommentRow(
-                                    comment = comment,
-                                    liked = comment.commentNumber in state.commentLikes,
-                                    likeCount = state.commentLikeCounts[comment.commentNumber] ?: comment.likeCount,
-                                    canDelete = currentUserId != null && comment.author.id == currentUserId,
-                                    onLike = { viewModel.toggleCommentLike(comment) },
-                                    onReply = { replyTo = comment.commentNumber },
-                                    onDelete = { viewModel.deleteComment(comment) },
-                                    onOpenAuthor = { onOpenAuthor(comment.author) },
-                                    showDivider = item.depth == 0,
-                                )
-                            }
-                        }
-                    }
                 }
-                WorkCommentComposer(
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                    text = commentText,
-                    replyTo = replyTo,
-                    submitting = state.submitting,
-                    onTextChange = { commentText = it },
-                    onCancelReply = { replyTo = null },
-                    onSubmit = {
-                        if (commentText.isNotBlank() && !state.submitting) {
-                            viewModel.submitComment(commentText, replyTo) {
-                                commentText = ""
-                                replyTo = null
-                            }
-                        }
-                    },
-                )
             }
         }
     }

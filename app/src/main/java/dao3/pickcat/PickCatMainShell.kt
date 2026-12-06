@@ -76,7 +76,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dao3.pickcat.core.network.UserRef
-import dao3.pickcat.feature.composer.ComposerScreen
 import dao3.pickcat.feature.forum.CategoryScreen
 import dao3.pickcat.feature.forum.ForumScreen
 import dao3.pickcat.feature.home.HomeScreen
@@ -106,7 +105,6 @@ private object Routes {
     const val FORUM = "forum"
     const val CATEGORY = "category/{slug}"
     const val TOPIC = "topic/{topicId}?postNumber={postNumber}"
-    const val COMPOSER = "composer"
     const val WORKS = "works"
     const val WORK = "work/{workId}"
     const val PROFILE = "profile/{userId}"
@@ -332,7 +330,7 @@ fun PickCatMainShell(
                     onOpenCategory = { tag -> navController.navigate(Routes.category(tag.slug)) },
                     onOpenUser = { user -> navController.navigate(Routes.profile(user.id)) },
                     onOpenWork = { work -> navController.navigate(Routes.work(work.id)) },
-                    onCompose = { requireLogin { navController.navigate(Routes.COMPOSER) } },
+                    onCompose = { requireLogin { context.startActivity(android.content.Intent(context, OfficialEditorActivity::class.java)) } },
                     onSearch = { navController.navigate(Routes.SEARCH) },
                     onNotifications = { navigateTopLevel(Routes.NOTIFICATIONS) },
                 )
@@ -340,7 +338,7 @@ fun PickCatMainShell(
             composable(Routes.FORUM) {                if (widthSizeClass == WindowWidthSizeClass.Expanded) {
                     ForumTwoPane(
                         onOpenCategory = { tag -> navController.navigate(Routes.category(tag.slug)) },
-                        onCompose = { requireLogin { navController.navigate(Routes.COMPOSER) } },
+                        onCompose = { requireLogin { context.startActivity(android.content.Intent(context, OfficialEditorActivity::class.java)) } },
                         onSearch = { navController.navigate(Routes.SEARCH) },
                         onOpenUser = { user -> navController.navigate(Routes.profile(user.id)) },
                     )
@@ -349,7 +347,7 @@ fun PickCatMainShell(
                         onOpenTopic = { topic -> navController.navigate(Routes.topic(topic.id)) },
                         onOpenCategory = { tag -> navController.navigate(Routes.category(tag.slug)) },
                         onOpenUser = { user -> navController.navigate(Routes.profile(user.id)) },
-                        onCompose = { requireLogin { navController.navigate(Routes.COMPOSER) } },
+                        onCompose = { requireLogin { context.startActivity(android.content.Intent(context, OfficialEditorActivity::class.java)) } },
                         onSearch = { navController.navigate(Routes.SEARCH) },
                     )
                 }
@@ -363,7 +361,7 @@ fun PickCatMainShell(
                     onBack = { navController.popBackStack() },
                     onOpenTopic = { topic -> navController.navigate(Routes.topic(topic.id)) },
                     onOpenUser = { user -> navController.navigate(Routes.profile(user.id)) },
-                    onCompose = { requireLogin { navController.navigate(Routes.COMPOSER) } },
+                    onCompose = { requireLogin { context.startActivity(android.content.Intent(context, OfficialEditorActivity::class.java)) } },
                 )
             }
             composable(
@@ -383,14 +381,6 @@ fun PickCatMainShell(
                     onBack = { navController.popBackStack() },
                     onOpenCategory = { tag -> navController.navigate(Routes.category(tag.slug)) },
                     onOpenUser = { user -> navController.navigate(Routes.profile(user.id)) },
-                )
-            }
-            composable(Routes.COMPOSER) {
-                ComposerScreen(
-                    onBack = { navController.popBackStack() },
-                    onPublished = {
-                        navController.popBackStack()
-                    },
                 )
             }
             composable(Routes.WORKS) {
