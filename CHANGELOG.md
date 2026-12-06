@@ -3,6 +3,14 @@
 All notable changes to PickCat for Android are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/).
 
+## [0.1.87] - 2026-12-06
+
+### Fixed
+
+- Launcher icons no longer fall back to the default Android robot because of a self-referencing adaptive icon resource.
+- The app no longer shows an abnormal-exit dialog right after launch caused by switching icon components while running.
+- Icon switching now only touches components whose enabled state actually changes.
+
 ## [0.1.86] - 2026-12-06
 
 ### Added
@@ -694,6 +702,7 @@ First public release.
 - Material 3 adaptive UI, dynamic color, dark theme, NavigationRail, two-pane layouts, and motion.
 - Versioned release builds published from Git tags.
 
+[0.1.87]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.87
 [0.1.86]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.86
 [0.1.85]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.85
 [0.1.84]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.84

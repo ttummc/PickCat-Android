@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         deepLink.value = intent?.readViewUrl()
+        val launchedFrom = intent?.component?.className
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
                 this,
@@ -34,8 +35,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val appViewModel: AppViewModel = viewModel()
             val preferences by appViewModel.preferences.collectAsStateWithLifecycle()
-            androidx.compose.runtime.LaunchedEffect(preferences.appIcon) {
-                AppIconManager.apply(applicationContext, preferences.appIcon)
+            androidx.compose.runtime.LaunchedEffect(preferences.appIcon, launchedFrom) {
+                AppIconManager.apply(applicationContext, preferences.appIcon, launchedFrom)
             }
             PickCatTheme(
                 themeMode = when (preferences.themeMode) {

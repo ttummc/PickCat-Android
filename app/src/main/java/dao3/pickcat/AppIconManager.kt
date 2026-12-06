@@ -14,6 +14,8 @@ data class AppIconOption(
 
 /**
  * Switches the launcher icon by enabling one activity-alias and disabling the rest.
+ * The alias that currently hosts the running task is kept enabled so the system
+ * never disables the component it is displaying.
  */
 object AppIconManager {
     val options = listOf(
@@ -55,23 +57,33 @@ object AppIconManager {
     fun labelOf(raw: String): String =
         options.first { it.id == normalize(raw) }.label
 
-    fun apply(context: Context, raw: String) {
+    fun apply(
+        context: Context,
+        raw: String,
+        runningComponent: String? = null,
+    ) {
         val selectedId = normalize(raw)
         val packageManager = context.packageManager
         val packageName = context.packageName
-        val selected = options.first { it.id == selectedId }
-        runCatching {
-            packageManager.setComponentEnabledSetting(
-                ComponentName(packageName, packageName + selected.alias),
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP,
-            )
-        }
-        options.filter { it.id != selectedId }.forEach { option ->
+        options.forEach { option ->
+            val className = packageName + option.alias
+            val keepRunning = runningComponent != null && className == runningComponent
+            val shouldEnable = option.id == selectedId || keepRunning
+            val desiredState = if (shouldEnable) {
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            } else {
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            }
+            val component = ComponentName(packageName, className)
+            val currentEnabled = runCatching {
+                packageManager.getActivityInfo(component, 0).enabled
+            }.getOrNull()
+            val desiredEnabled = shouldEnable
+            if (currentEnabled == desiredEnabled) return@forEach
             runCatching {
                 packageManager.setComponentEnabledSetting(
-                    ComponentName(packageName, packageName + option.alias),
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    component,
+                    desiredState,
                     PackageManager.DONT_KILL_APP,
                 )
             }
