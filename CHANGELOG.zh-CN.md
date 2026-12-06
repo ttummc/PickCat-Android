@@ -3,6 +3,13 @@
 记录 PickCat for Android 的重要变更。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.88] - 2026-12-06
+
+### 修复
+
+- 修复在设置里打开“应用图标”闪退的问题：预览改用普通图片资源。
+- 桌面图标直接显示整张图片，不再被自适应图标裁切放大。
+
 ## [0.1.87] - 2026-12-06
 
 ### 修复
@@ -705,6 +712,7 @@
 - Material 3 自适应界面、动态取色、深色主题、NavigationRail、双栏布局和动效。
 - 基于 Git 标签自动构建并发布版本。
 
+[0.1.88]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.88
 [0.1.87]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.87
 [0.1.86]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.86
 [0.1.85]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.85

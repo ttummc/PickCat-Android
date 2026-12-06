@@ -3,6 +3,13 @@
 All notable changes to PickCat for Android are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/).
 
+## [0.1.88] - 2026-12-06
+
+### Fixed
+
+- Opening the app icon picker no longer crashes. Icon previews are plain bitmap resources instead of adaptive icons, which Compose cannot load as painters.
+- Launcher icons render the full image instead of being cropped and zoomed by adaptive icon masking.
+
 ## [0.1.87] - 2026-12-06
 
 ### Fixed
@@ -702,6 +709,7 @@ First public release.
 - Material 3 adaptive UI, dynamic color, dark theme, NavigationRail, two-pane layouts, and motion.
 - Versioned release builds published from Git tags.
 
+[0.1.88]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.88
 [0.1.87]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.87
 [0.1.86]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.86
 [0.1.85]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.85
