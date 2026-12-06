@@ -168,6 +168,34 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name=".IconLogoDark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_logo_dark"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_logo_dark"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconLogoLight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_logo_light"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_logo_light"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

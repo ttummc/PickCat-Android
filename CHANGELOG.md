@@ -3,6 +3,16 @@
 All notable changes to PickCat for Android are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/).
 
+## [0.1.92] - 2026-12-06
+
+### Added
+
+- Two wordmark launcher icons: dark background and light background, for seven icon choices in total.
+
+### Changed
+
+- The icon picker is now a label-free icon grid that wraps onto extra rows, with a border and check mark for the current selection.
+
 ## [0.1.91] - 2026-12-06
 
 ### Changed
@@ -734,6 +744,7 @@ First public release.
 - Material 3 adaptive UI, dynamic color, dark theme, NavigationRail, two-pane layouts, and motion.
 - Versioned release builds published from Git tags.
 
+[0.1.92]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.92
 [0.1.91]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.91
 [0.1.90]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.90
 [0.1.89]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.89

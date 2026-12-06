@@ -7,10 +7,14 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -169,7 +174,7 @@ private data class SettingsSectionSpec(
     val footer: (@Composable () -> Unit)? = null,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     appViewModel: AppViewModel,
@@ -731,39 +736,59 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                 )
-                Text(
-                    "切换后只保留一个桌面入口，图标会自动刷新；如未刷新请删除旧图标后重新添加",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
-                )
-                Spacer(Modifier.height(8.dp))
-                AppIconManager.options.forEach { option ->
-                    val selected = option.id == currentIcon
-                    ListItem(
-                        headlineContent = { Text(option.label) },
-                        leadingContent = {
+                Spacer(Modifier.height(12.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    maxItemsInEachRow = 4,
+                ) {
+                    AppIconManager.options.forEach { option ->
+                        val selected = option.id == currentIcon
+                        val shape = RoundedCornerShape(18.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(shape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                .border(
+                                    width = if (selected) 2.dp else 1.dp,
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant
+                                    },
+                                    shape = shape,
+                                )
+                                .clickable {
+                                    appViewModel.updateAppIcon(option.id)
+                                    showIconSheet = false
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("已切换图标")
+                                    }
+                                },
+                        ) {
                             Image(
                                 painter = painterResource(option.preview),
                                 contentDescription = null,
-                                modifier = Modifier.size(44.dp).clip(MaterialTheme.shapes.medium),
+                                modifier = Modifier.fillMaxSize(),
                             )
-                        },
-                        trailingContent = {
-                            RadioButton(selected = selected, onClick = null)
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                appViewModel.updateAppIcon(option.id)
-                                showIconSheet = false
-                                scope.launch {
-                                    snackbarHostState.showSnackbar("已切换到${option.label}图标")
+                            if (selected) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        Icons.Default.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                    )
                                 }
                             }
-                            .padding(horizontal = 8.dp),
-                    )
+                        }
+                    }
                 }
             }
         }

@@ -30,6 +30,8 @@ object AppIconManager {
         AppIconOption("white", ".IconWhite", "纯白背景", R.mipmap.ic_launcher_pickcat_white),
         AppIconOption("grass", ".IconGrass", "草地背景", R.mipmap.ic_launcher_pickcat_grass),
         AppIconOption("candy", ".IconCandy", "糖果背景", R.mipmap.ic_launcher_pickcat_candy),
+        AppIconOption("logo_dark", ".IconLogoDark", "深色标志", R.mipmap.ic_launcher_pickcat_logo_dark),
+        AppIconOption("logo_light", ".IconLogoLight", "浅色标志", R.mipmap.ic_launcher_pickcat_logo_light),
     )
 
     fun normalize(raw: String): String =
