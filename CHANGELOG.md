@@ -3,6 +3,12 @@
 All notable changes to PickCat for Android are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/).
 
+## [0.1.95] - 2026-12-07
+
+### Added
+
+- Four cartoon launcher icons: starry night, rainbow candy, forest meadow, and underwater, for thirteen icon choices in total.
+
 ## [0.1.94] - 2026-12-06
 
 ### Fixed
@@ -762,6 +768,7 @@ First public release.
 - Material 3 adaptive UI, dynamic color, dark theme, NavigationRail, two-pane layouts, and motion.
 - Versioned release builds published from Git tags.
 
+[0.1.95]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.95
 [0.1.94]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.94
 [0.1.93]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.93
 [0.1.92]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.92

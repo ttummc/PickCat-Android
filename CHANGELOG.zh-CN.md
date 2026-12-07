@@ -3,6 +3,12 @@
 记录 PickCat for Android 的重要变更。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.95] - 2026-12-07
+
+### 新增
+
+- 应用图标新增星空、彩虹糖果、森林草地、海底世界四种卡通背景，共 13 种可选。
+
 ## [0.1.94] - 2026-12-06
 
 ### 修复
@@ -766,6 +772,7 @@
 - Material 3 自适应界面、动态取色、深色主题、NavigationRail、双栏布局和动效。
 - 基于 Git 标签自动构建并发布版本。
 
+[0.1.95]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.95
 [0.1.94]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.94
 [0.1.93]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.93
 [0.1.92]: https://github.com/ttummc/PickCat-Android/releases/tag/v0.1.92

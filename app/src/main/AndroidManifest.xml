@@ -224,6 +224,62 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name=".IconStarNight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_star_night"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_star_night"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconRainbow"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_rainbow"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_rainbow"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconForest"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_forest"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_forest"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconUnderwater"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pickcat_underwater"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_pickcat_underwater"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

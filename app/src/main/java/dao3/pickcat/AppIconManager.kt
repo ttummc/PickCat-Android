@@ -34,6 +34,10 @@ object AppIconManager {
         AppIconOption("logo_light", ".IconLogoLight", "浅色标志", R.mipmap.ic_launcher_pickcat_logo_light),
         AppIconOption("night", ".IconNight", "月夜背景", R.mipmap.ic_launcher_pickcat_night),
         AppIconOption("night_dark", ".IconNightDark", "夜间背景", R.mipmap.ic_launcher_pickcat_night_dark),
+        AppIconOption("star_night", ".IconStarNight", "星空背景", R.mipmap.ic_launcher_pickcat_star_night),
+        AppIconOption("rainbow", ".IconRainbow", "彩虹背景", R.mipmap.ic_launcher_pickcat_rainbow),
+        AppIconOption("forest", ".IconForest", "森林背景", R.mipmap.ic_launcher_pickcat_forest),
+        AppIconOption("underwater", ".IconUnderwater", "海底背景", R.mipmap.ic_launcher_pickcat_underwater),
     )
 
     fun normalize(raw: String): String =
